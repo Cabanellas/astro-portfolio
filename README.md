@@ -1,63 +1,65 @@
-# Astro Starter Kit: Blog
+# Portfolio — Cybersecurity / IAM Engineer
 
-```sh
-npm create astro@latest -- --template blog
-```
+A fast, accessible, static portfolio built with **Astro**, deployed to **Cloudflare Pages**.
+Restrained, technical design; zero client-side JavaScript; content authored in Markdown.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+See [CLAUDE.md](./CLAUDE.md) for the project's durable conventions.
 
-Features:
+## Adding content
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+Adding a project or a blog post means adding **one Markdown file** — never editing layout code.
 
-## 🚀 Project Structure
+- **Project:** create `src/content/projects/<slug>.md` with the frontmatter defined in
+  [`src/content.config.ts`](./src/content.config.ts) and a body of
+  `Context → Problem → Approach → Architecture → Outcome → Stack`. Diagrams go in a
+  ` ```mermaid ` fence and render to static SVG at build time.
+- **Blog post:** create `src/content/blog/<slug>.md` with the blog frontmatter.
+- Set `draft: true` to keep an entry out of the live site while you write it.
 
-Inside of your Astro project, you'll see the following folders and files:
+Design tokens (colours, fonts, spacing) live in one place:
+[`src/styles/global.css`](./src/styles/global.css). Retune the site from there.
 
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
-```
+## Commands
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Run from the project root:
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+| Command           | Action                                            |
+| :---------------- | :------------------------------------------------ |
+| `npm install`     | Install dependencies                              |
+| `npm run dev`     | Local dev server at `localhost:4321`              |
+| `npm run build`   | Production build to `./dist/`                     |
+| `npm run preview` | Preview the production build locally              |
+| `npx astro sync`  | Regenerate content types after editing the schema |
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+> **First-time setup:** build-time Mermaid rendering needs a headless browser.
+> Run `npx playwright install chromium` once after `npm install`.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Deployment (Cloudflare Pages)
 
-## 🧞 Commands
+Connect the GitHub repo to Cloudflare Pages and use:
 
-All commands are run from the root of the project, from a terminal:
+- **Build command:** `npx playwright install --with-deps chromium && npm run build`
+- **Build output directory:** `dist`
+- **Environment variable:** `NODE_VERSION = 22` (also pinned in [`.nvmrc`](./.nvmrc))
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+**Why the Playwright step?** Project/blog diagrams are rendered from Mermaid to static
+SVG *at build time* using headless Chromium, so visitors download zero diagramming
+JavaScript. The build container must therefore provision Chromium. If the build image
+rejects `--with-deps` (no apt access), try plain `npx playwright install chromium`; if
+Chromium's system libraries are still missing, switch rehype-mermaid to the `img-svg`
+strategy in [`astro.config.mjs`](./astro.config.mjs) as a fallback.
 
-## 👀 Want to learn more?
+### Before the first deploy — replace the placeholders
 
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- [`astro.config.mjs`](./astro.config.mjs) → set `site` to your custom domain
+  (drives canonical URLs, Open Graph, sitemap, and robots).
+- [`src/consts.ts`](./src/consts.ts) → set `CONTACT_EMAIL` and `LINKEDIN_URL`.
+- `public/resume.pdf` → replace the placeholder with your real CV.
+- Replace the sample projects, posts, About bio, and certifications with your own.
 
-## Credit
+### After deploy — verify
 
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+- `https://<domain>/robots.txt` and `/sitemap-index.xml` resolve.
+- [securityheaders.com](https://securityheaders.com) reports **A+** (see
+  [`public/_headers`](./public/_headers)).
+- A project page's diagram is inline `<svg>` (View Source) — no client-side script.
