@@ -32,5 +32,18 @@ export default defineConfig({
 				],
 			},
 		},
+		{
+			// Remote provider: Astro downloads JetBrains Mono at build time and
+			// self-hosts the files, so there are no runtime third-party requests
+			// (keeps the CSP simple) and no new npm dependency.
+			provider: fontProviders.google(),
+			name: 'JetBrains Mono',
+			cssVariable: '--font-jetbrains-mono',
+			fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
+			weights: [400, 500, 700],
+			styles: ['normal'],
+			subsets: ['latin'],
+			display: 'swap',
+		},
 	],
 });
