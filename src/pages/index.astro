@@ -1,12 +1,80 @@
 ---
 // src/pages/index.astro
-// TEMPORARY placeholder home — replaced with the real hero + CTAs in Phase 3.
-// It only exists so `/` stops resolving to the projects listing and the build
-// has a valid root route during the early phases.
+// Home: a restrained hero (who + one-line value prop), the three primary CTAs,
+// and a "selected work" grid of featured projects pulled from the collection.
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE_AUTHOR } from '../consts';
+
+const featured = (
+	await getCollection('projects', ({ data }) => !data.draft && data.featured)
+).sort((a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER));
 ---
-<BaseLayout title="Home">
-  <h1>Portfolio</h1>
-  <p>Cybersecurity &amp; IAM Engineer — site under construction.</p>
-  <p><a href="/projects/">View projects</a></p>
+
+<BaseLayout
+	title={`${SITE_AUTHOR} — Cybersecurity & IAM Engineer`}
+	description="Cybersecurity and IAM engineer focused on identity, least-privilege access, and zero-trust architecture."
+>
+	<section class="hero">
+		<p class="label">Cybersecurity &middot; Identity &amp; Access Management</p>
+		<h1>{SITE_AUTHOR}</h1>
+		<p class="lede">
+			I design identity and access systems that make least privilege the default &mdash;
+			across Entra ID, AWS, and the messy hybrid in between.
+		</p>
+		<div class="cta">
+			<a class="btn btn-primary" href="/projects">View projects</a>
+			<a class="btn" href="/resume.pdf">Download r&eacute;sum&eacute;</a>
+			<a class="btn" href="/contact">Contact</a>
+		</div>
+	</section>
+
+	{
+		featured.length > 0 && (
+			<section class="featured" aria-labelledby="featured-heading">
+				<h2 id="featured-heading" class="label section-label">
+					Selected work
+				</h2>
+				<div class="grid">
+					{featured.map((project) => (
+						<ProjectCard project={project} />
+					))}
+				</div>
+			</section>
+		)
+	}
 </BaseLayout>
+
+<style>
+	.hero {
+		max-width: var(--width-prose);
+		padding-block: var(--space-2xl) var(--space-xl);
+	}
+	.hero h1 {
+		margin-block: var(--space-2xs);
+	}
+	.lede {
+		font-size: var(--text-lg);
+		color: var(--color-ink-muted);
+		margin-bottom: var(--space-lg);
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-xs);
+	}
+	.section-label {
+		padding-bottom: var(--space-sm);
+		border-bottom: var(--border);
+		margin-bottom: var(--space-lg);
+	}
+	.featured {
+		padding-bottom: var(--space-2xl);
+	}
+	.grid {
+		display: grid;
+		gap: var(--space-md);
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+	}
+</style>
