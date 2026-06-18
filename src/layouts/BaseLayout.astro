@@ -1,26 +1,36 @@
 ---
 // src/layouts/BaseLayout.astro
-// The <head> + page shell every page reuses. Each page's content drops into <slot />.
+// The ONE page shell every standard page reuses. It supplies:
+//   • <head> SEO/OG/canonical (delegated to BaseHead)
+//   • a keyboard skip-link as the first focusable element
+//   • the site <Header> (primary nav) and <Footer> (contentinfo)
+//   • a single semantic <main id="main"> that the page's content fills via <slot/>
+// Pages pass a title (required) plus an optional description and OG image.
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { ImageMetadata } from 'astro';
+import { SITE_DESCRIPTION } from '../consts';
+
 interface Props {
-  title: string;
-  description?: string;
+	title: string;
+	description?: string;
+	image?: ImageMetadata;
 }
-const { title, description = "Cybersecurity & IAM Engineer" } = Astro.props;
+const { title, description = SITE_DESCRIPTION, image } = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" />
-  </head>
-  <body>
-    <!-- nav could go here -->
-    <main>
-      <slot />  <!-- the page's content is injected here -->
-    </main>
-    <!-- footer could go here -->
-  </body>
+	<head>
+		<BaseHead title={title} description={description} image={image} />
+	</head>
+	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<Header />
+		<main id="main" class="container">
+			<slot />
+		</main>
+		<Footer />
+	</body>
 </html>
