@@ -1,18 +1,40 @@
 ---
 // src/pages/projects/index.astro
+// Projects listing. Loads all non-draft projects, sorts by `order` (items
+// without one fall to the end), and renders them as a responsive card grid.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 
-// Load all projects, drop drafts, sort by `order` when present.
-// If `order` is missing, treat it as a large number so items without an
-// explicit order appear at the end.
-const projects = (await getCollection('projects', ({ data }) => !data.draft))
-  .sort((a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER));
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+	(a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER),
+);
 ---
-<BaseLayout title="Projects">
-  <h1>Projects</h1>
-  <div class="grid">
-    {projects.map((project) => <ProjectCard project={project} />)}
-  </div>
+
+<BaseLayout title="Projects" description="Selected cybersecurity and IAM case studies.">
+	<header class="page-head">
+		<p class="label">Work</p>
+		<h1>Projects</h1>
+		<p class="lede">Selected identity, access, and security engineering case studies.</p>
+	</header>
+
+	<div class="grid">
+		{projects.map((project) => <ProjectCard project={project} />)}
+	</div>
 </BaseLayout>
+
+<style>
+	.page-head {
+		max-width: var(--width-prose);
+		margin-block: var(--space-lg) var(--space-md);
+	}
+	.lede {
+		color: var(--color-ink-muted);
+	}
+	.grid {
+		display: grid;
+		gap: var(--space-md);
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+		margin-bottom: var(--space-2xl);
+	}
+</style>

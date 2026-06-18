@@ -1,24 +1,85 @@
 ---
 // src/pages/projects/[...id].astro
-// The square-bracket filename = a DYNAMIC route. getStaticPaths() tells Astro
-// which project pages to build, one per Markdown file.
+// Dynamic project detail. getStaticPaths() builds one page per Markdown file;
+// the frontmatter renders a metadata header (role, stack, date, optional repo)
+// above the compiled Markdown body (Context → … → Stack, Mermaid diagrams).
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((project) => ({
-    params: { id: project.id },   // the URL segment
-    props: { project },           // passed to the page below
-  }));
+	const projects = await getCollection('projects');
+	return projects.map((project) => ({
+		params: { id: project.id },
+		props: { project },
+	}));
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project); // compiles the Markdown body to HTML
+const { Content } = await render(project);
+const { title, summary, role, stack, repo, date } = project.data;
 ---
-<BaseLayout title={project.data.title} description={project.data.summary}>
-  <article>
-    <h1>{project.data.title}</h1>
-    <Content />  <!-- the Markdown body renders here -->
-  </article>
+
+<BaseLayout title={title} description={summary}>
+	<article class="project">
+		<p class="back"><a href="/projects">&larr; All projects</a></p>
+
+		<header class="project-head">
+			{role && <p class="label">{role}</p>}
+			<h1>{title}</h1>
+			<p class="summary">{summary}</p>
+			{stack.length > 0 && <ul class="tags">{stack.map((t) => <li>{t}</li>)}</ul>}
+			<p class="meta">
+				<FormattedDate date={date} />
+				{
+					repo && (
+						<span> &middot; <a href={repo} target="_blank" rel="noopener">Repository &#8599;</a></span>
+					)
+				}
+			</p>
+		</header>
+
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
 </BaseLayout>
+
+<style>
+	.project {
+		max-width: var(--width-prose);
+		margin-inline: auto;
+		padding-block: var(--space-lg) var(--space-2xl);
+	}
+	.back {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		margin-bottom: var(--space-md);
+	}
+	.back a {
+		text-decoration: none;
+		color: var(--color-ink-muted);
+	}
+	.back a:hover {
+		color: var(--color-accent-strong);
+	}
+	.project-head {
+		margin-bottom: var(--space-lg);
+		padding-bottom: var(--space-md);
+		border-bottom: var(--border);
+	}
+	.summary {
+		font-size: var(--text-lg);
+		color: var(--color-ink-muted);
+		margin-block: var(--space-2xs) var(--space-sm);
+	}
+	.tags {
+		margin-top: var(--space-sm);
+	}
+	.meta {
+		margin-top: var(--space-sm);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--color-ink-muted);
+	}
+</style>
