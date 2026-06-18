@@ -3,7 +3,7 @@ title: "IAM Automation with Graph API"
 summary: "Python tooling on top of Microsoft Graph that automates joiner-mover-leaver, group hygiene and orphan account reporting."
 category: "Automation"
 role: "Automation Engineer"
-year: 2025
+date: 2025-01-01
 stack: ["Python", "Microsoft Graph API", "MSAL", "Azure Functions", "Key Vault"]
 featured: false
 order: 5

@@ -3,7 +3,7 @@ title: "Enterprise Entra ID Lab"
 summary: "A full-fidelity Entra ID tenant modeling enterprise identity: hybrid sync, Conditional Access, PIM, and break-glass procedures."
 category: "Identity Platform"
 role: "Identity Architect (self-directed lab)"
-year: 2025
+date: 2025-01-01
 stack: ["Entra ID", "Hybrid AD Connect", "Conditional Access", "PIM", "MFA", "Intune"]
 featured: true
 order: 1

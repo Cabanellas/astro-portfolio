@@ -3,7 +3,7 @@ title: "Flask OIDC Authentication App"
 summary: "A reference Flask application that delegates authentication to an OIDC provider with PKCE, refresh tokens and role-based access."
 category: "AppSec / Identity"
 role: "Application Security Engineer"
-year: 2024
+date: 2024-01-01
 stack: ["Flask", "Authlib", "OIDC", "PKCE", "JWT", "Keycloak"]
 featured: false
 order: 6

@@ -3,7 +3,7 @@ title: "Azure Conditional Access Lab"
 summary: "A reproducible Conditional Access policy set covering baseline MFA, device compliance, risk-based controls and break-glass exclusions."
 category: "Identity Policy"
 role: "IAM Engineer"
-year: 2025
+date: 2025-01-01
 stack: ["Entra ID", "Conditional Access", "Identity Protection", "Intune", "Terraform"]
 featured: false
 order: 4

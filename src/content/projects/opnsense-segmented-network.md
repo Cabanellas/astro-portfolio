@@ -3,7 +3,7 @@ title: "OPNsense Segmented Network"
 summary: "Multi-VLAN home/lab network with strict inter-segment policy on OPNsense — workstation, lab, IoT and DMZ tiers, each with explicit allow rules."
 category: "Network Security"
 role: "Network Engineer"
-year: 2024
+date: 2024-01-01
 stack: ["OPNsense", "Suricata IDS", "Unbound DNS", "VLAN 802.1Q", "WireGuard"]
 featured: true
 order: 3

@@ -3,7 +3,7 @@ title: "Zero Trust Proxmox Architecture"
 summary: "A homelab Proxmox cluster rebuilt around Zero Trust principles: identity-aware access, micro-segmentation, and no implicit trust between tiers."
 category: "Infrastructure Security"
 role: "Infrastructure & Security Engineer"
-year: 2025
+date: 2025-01-01
 stack: ["Proxmox VE", "OPNsense", "Tailscale", "Authentik", "Step-CA"]
 featured: true
 order: 2
