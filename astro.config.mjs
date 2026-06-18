@@ -2,6 +2,7 @@
 
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import rehypeMermaid from 'rehype-mermaid';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
@@ -9,6 +10,14 @@ export default defineConfig({
 	// TODO: set this to your Cloudflare custom domain before deploy (drives canonical URLs, sitemap, OG).
 	site: 'https://example.com',
 	integrations: [mdx(), sitemap()],
+	markdown: {
+		// Keep Shiki for code, but exclude `mermaid` so rehype-mermaid receives the
+		// raw diagram source (otherwise Shiki would tokenise it into spans first).
+		syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
+		// Render ```mermaid fences to static inline SVG at build time via headless
+		// Chromium — zero client-side JavaScript ships to the visitor.
+		rehypePlugins: [[rehypeMermaid, { strategy: 'inline-svg' }]],
+	},
 	fonts: [
 		{
 			provider: fontProviders.local(),
