@@ -1,0 +1,14 @@
+---
+// src/components/ProjectCard.astro
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const { title, summary, stack } = project.data;
+---
+<a class="card" href={`/projects/${project.id}/`}>
+  <h3>{title}</h3>
+  <p>{summary}</p>
+  <ul class="stack">
+    {stack.map((tech) => <li>{tech}</li>)}  <!-- one <li> per tech -->
+  </ul>
+</a>

@@ -1,0 +1,24 @@
+---
+// src/pages/projects/[...id].astro
+// The square-bracket filename = a DYNAMIC route. getStaticPaths() tells Astro
+// which project pages to build, one per Markdown file.
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { id: project.id },   // the URL segment
+    props: { project },           // passed to the page below
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project); // compiles the Markdown body to HTML
+---
+<BaseLayout title={project.data.title} description={project.data.summary}>
+  <article>
+    <h1>{project.data.title}</h1>
+    <Content />  <!-- the Markdown body renders here -->
+  </article>
+</BaseLayout>
