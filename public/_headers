@@ -1,7 +1,19 @@
+# public/_headers — security response headers for Cloudflare Pages, applied to
+# every route. Target: A+ on securityheaders.com. If you ever add a third-party
+# script, embed, or analytics, extend the CSP below and re-test.
 /*
+  # Clickjacking protection — legacy header; the modern equivalent is the CSP
+  # frame-ancestors directive below. Both are sent for broad browser coverage.
   X-Frame-Options: DENY
+  # Stop browsers from MIME-sniffing a response away from its declared type.
   X-Content-Type-Options: nosniff
+  # Send the full URL only same-origin; just the origin on cross-origin requests.
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), camera=(), microphone=()
+  # Disable powerful browser features this site never uses.
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()
+  # Force HTTPS for two years, including subdomains; eligible for the preload list.
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  # Content Security Policy. style-src needs 'unsafe-inline' ONLY because build-time
+  # Mermaid SVGs carry inline style attributes; scripts stay strict ('self') since
+  # the site ships no client-side JavaScript.
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
