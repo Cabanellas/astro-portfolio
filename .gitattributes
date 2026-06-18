@@ -1,0 +1,10 @@
+# Treat these as binary so Git never applies end-of-line (LF/CRLF) conversion.
+# Without this, a PDF or font checked out on Windows can be byte-rewritten and corrupted.
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ico   binary
+*.jpg   binary
+*.jpeg  binary
+*.png   binary
+*.webp  binary
