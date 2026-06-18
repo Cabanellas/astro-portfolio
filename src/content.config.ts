@@ -23,10 +23,13 @@ const projects = defineCollection({
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-  schema: z.object({
+  // `image()` is injected by Astro so heroImage is validated AND optimized via astro:assets.
+  schema: ({ image }) => z.object({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    heroImage: image().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),

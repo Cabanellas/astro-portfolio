@@ -6,6 +6,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+	// TODO: set this to your Cloudflare custom domain before deploy (drives canonical URLs, sitemap, OG).
 	site: 'https://example.com',
 	integrations: [mdx(), sitemap()],
 	fonts: [
