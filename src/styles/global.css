@@ -306,3 +306,49 @@ pre > code {
 	height: auto;
 	margin-inline: auto;
 }
+
+/* ---- Buttons ------------------------------------------------------------- */
+.btn {
+	display: inline-block;
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+	line-height: 1.2;
+	padding: var(--space-2xs) var(--space-sm);
+	border: 1px solid var(--color-ink);
+	border-radius: var(--radius-sm);
+	color: var(--color-ink);
+	text-decoration: none;
+	transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.btn:hover {
+	border-color: var(--color-accent-strong);
+	color: var(--color-accent-strong);
+}
+.btn-primary {
+	background: var(--color-accent);
+	border-color: var(--color-accent);
+	color: var(--color-paper);
+}
+.btn-primary:hover {
+	background: var(--color-accent-strong);
+	border-color: var(--color-accent-strong);
+	color: var(--color-paper);
+}
+
+/* ---- Tag / chip list (e.g. a project's stack) ---------------------------- */
+.tags {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2xs);
+}
+.tags li {
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	padding: 0.15em 0.6em;
+	border: var(--border);
+	border-radius: 999px;
+	color: var(--color-ink-muted);
+}
