@@ -1,0 +1,37 @@
+---
+// src/pages/404.astro
+// Custom 404. Astro emits this as dist/404.html, which Cloudflare Pages serves
+// for any unmatched route.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Page not found" description="That page could not be found.">
+	<div class="notfound">
+		<p class="label">Error 404</p>
+		<h1>Page not found</h1>
+		<p class="lede">That URL doesn't exist or has moved.</p>
+		<div class="cta">
+			<a class="btn btn-primary" href="/">Home</a>
+			<a class="btn" href="/projects">Projects</a>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.notfound {
+		max-width: var(--width-prose);
+		padding-block: var(--space-2xl);
+		text-align: center;
+	}
+	.lede {
+		font-size: var(--text-lg);
+		color: var(--color-ink-muted);
+		margin-bottom: var(--space-lg);
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-xs);
+		justify-content: center;
+	}
+</style>

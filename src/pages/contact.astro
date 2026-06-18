@@ -1,0 +1,75 @@
+---
+// src/pages/contact.astro
+// Plain contact channels — email + LinkedIn + GitHub from consts. No form, so the
+// page ships zero JavaScript and there is no backend to secure.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
+
+// Trim the scheme/www for nicer link text without changing the href.
+const pretty = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
+---
+
+<BaseLayout title="Contact" description="Get in touch about identity and security engineering roles or consulting.">
+	<div class="contact">
+		<header class="page-head">
+			<p class="label">Contact</p>
+			<h1>Get in touch</h1>
+			<p class="lede">
+				The fastest way to reach me is email. I'm open to roles and consulting in identity and
+				security engineering.
+			</p>
+		</header>
+
+		<ul class="channels">
+			<li>
+				<span class="label">Email</span>
+				<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+			</li>
+			<li>
+				<span class="label">LinkedIn</span>
+				<a href={LINKEDIN_URL} target="_blank" rel="me noopener">{pretty(LINKEDIN_URL)}</a>
+			</li>
+			<li>
+				<span class="label">GitHub</span>
+				<a href={GITHUB_URL} target="_blank" rel="me noopener">{pretty(GITHUB_URL)}</a>
+			</li>
+		</ul>
+	</div>
+</BaseLayout>
+
+<style>
+	.contact {
+		max-width: var(--width-prose);
+		margin-inline: auto;
+		padding-block: var(--space-lg) var(--space-2xl);
+	}
+	.page-head {
+		margin-bottom: var(--space-lg);
+	}
+	.lede {
+		color: var(--color-ink-muted);
+	}
+	.channels {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.channels li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2xs) var(--space-md);
+		padding: var(--space-sm) 0;
+		border-top: var(--border);
+	}
+	.channels li:last-child {
+		border-bottom: var(--border);
+	}
+	.channels .label {
+		min-width: 6rem;
+	}
+	.channels a {
+		font-family: var(--font-mono);
+		font-size: var(--text-md);
+	}
+</style>
