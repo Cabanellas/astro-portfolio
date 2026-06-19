@@ -6,16 +6,28 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
+import PrevNext from '../../components/PrevNext.astro';
 
 export async function getStaticPaths() {
-	const projects = await getCollection('projects');
-	return projects.map((project) => ({
-		params: { id: project.id },
-		props: { project },
-	}));
+	const all = await getCollection('projects');
+	// Same ordering as the listing, so prev/next matches what readers saw there.
+	const listed = all
+		.filter((p) => !p.data.draft)
+		.sort((a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER));
+	return all.map((project) => {
+		const i = listed.findIndex((p) => p.id === project.id);
+		return {
+			params: { id: project.id },
+			props: {
+				project,
+				prev: i > 0 ? listed[i - 1] : undefined,
+				next: i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined,
+			},
+		};
+	});
 }
 
-const { project } = Astro.props;
+const { project, prev, next } = Astro.props;
 const { Content } = await render(project);
 const { title, summary, role, stack, repo, date } = project.data;
 ---
@@ -42,6 +54,12 @@ const { title, summary, role, stack, repo, date } = project.data;
 		<div class="prose">
 			<Content />
 		</div>
+
+		<PrevNext
+			label="More projects"
+			prev={prev && { href: `/projects/${prev.id}/`, title: prev.data.title }}
+			next={next && { href: `/projects/${next.id}/`, title: next.data.title }}
+		/>
 	</article>
 </BaseLayout>
 

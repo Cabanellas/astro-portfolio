@@ -18,18 +18,20 @@
 	color-scheme: light;
 
 	/* ---- Colour (light) -------------------------------------------------- */
-	--color-paper: #f7f6f2; /* page background (off-white) */
-	--color-surface: #fffefb; /* cards / raised panels */
-	--color-ink: #15171c; /* headings + primary text (near-black) */
-	--color-ink-muted: #565a63; /* metadata / secondary text (AA on paper) */
-	--color-border: #e4e2d9; /* hairlines, card edges */
-	--color-accent: #0e7490; /* links + accent — AA on paper */
-	--color-accent-strong: #155e75; /* hover / active */
-	--color-accent-wash: #e4f1f5; /* subtle accent background tint */
-	--color-selection: #c9e8f0;
+	/* A cool, slightly blue off-white so light mode reads as the same cyan/navy
+	   system as dark — not a warm paper that feels like a different site. */
+	--color-paper: #f5f7fa; /* page background (cool off-white) */
+	--color-surface: #ffffff; /* cards / raised panels */
+	--color-ink: #11161d; /* headings + primary text (near-black, cool) */
+	--color-ink-muted: #51606f; /* metadata / secondary text (AA on paper) */
+	--color-border: #e2e7ee; /* hairlines, card edges */
+	--color-accent: #0e7490; /* links + accent — cyan-700, AA on paper */
+	--color-accent-strong: #0b5e74; /* hover / active */
+	--color-accent-wash: #e3f0f5; /* subtle accent background tint */
+	--color-selection: #cdeaf2;
 
-	--shadow-sm: 0 1px 2px rgba(21, 23, 28, 0.06);
-	--shadow-md: 0 6px 24px rgba(21, 23, 28, 0.08);
+	--shadow-sm: 0 1px 2px rgba(17, 22, 29, 0.05);
+	--shadow-md: 0 6px 24px rgba(17, 22, 29, 0.08);
 
 	/* ---- Typography ------------------------------------------------------ */
 	--font-sans: var(--font-atkinson), system-ui, -apple-system, sans-serif;
@@ -41,10 +43,10 @@
 	--text-sm: 0.889rem;
 	--text-base: 1rem;
 	--text-md: 1.125rem;
-	--text-lg: 1.406rem;
-	--text-xl: 1.758rem;
-	--text-2xl: 2.197rem;
-	--text-3xl: clamp(2.4rem, 1.6rem + 3.2vw, 3.3rem);
+	--text-lg: 1.25rem;
+	--text-xl: 1.45rem;
+	--text-2xl: 1.85rem;
+	--text-3xl: clamp(2rem, 1.5rem + 2vw, 2.6rem);
 
 	--leading-tight: 1.12;
 	--leading-normal: 1.65;
@@ -62,8 +64,8 @@
 
 	/* ---- Layout ---------------------------------------------------------- */
 	--sidebar-width: 17rem;
-	--width-prose: 46rem; /* article / reading column */
-	--width-wide: 60rem; /* listings + grids */
+	--width-prose: 44rem; /* article / reading column */
+	--width-wide: 56rem; /* listings + grids */
 	--radius: 8px;
 	--radius-sm: 4px;
 	--border: 1px solid var(--color-border);
@@ -159,7 +161,8 @@ body {
 	flex: 1 0 auto;
 	width: 100%;
 	max-width: var(--width-wide);
-	padding: var(--space-2xl) var(--space-xl);
+	margin-inline: auto; /* centre the content column beside the sidebar */
+	padding: var(--space-xl) var(--space-xl) var(--space-2xl);
 }
 
 @media (max-width: 60rem) {
@@ -184,6 +187,7 @@ h6 {
 	line-height: var(--leading-tight);
 	font-weight: 600;
 	letter-spacing: -0.01em;
+	scroll-margin-top: var(--space-md); /* in-page anchors aren't clipped */
 }
 /* Display headings use the serif face; sub-headings stay sans for clarity. */
 h1,

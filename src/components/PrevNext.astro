@@ -1,0 +1,105 @@
+---
+// src/components/PrevNext.astro
+// "Keep reading" footer nav for detail pages: links to the previous and next
+// item in a section (projects / case studies / posts). Either side may be
+// absent (at the ends of a list); the component renders nothing if both are.
+interface Item {
+	href: string;
+	title: string;
+}
+interface Props {
+	prev?: Item;
+	next?: Item;
+	label?: string; // accessible name, e.g. "More projects"
+}
+const { prev, next, label = 'More to read' } = Astro.props;
+---
+
+{
+	(prev || next) && (
+		<nav class="prevnext" aria-label={label}>
+			{prev ? (
+				<a class="pn pn-prev" href={prev.href} rel="prev">
+					<span class="pn-dir">
+						<span aria-hidden="true">&larr;</span> Prev
+					</span>
+					<span class="pn-title">{prev.title}</span>
+				</a>
+			) : (
+				<span class="pn pn-empty" aria-hidden="true" />
+			)}
+			{next ? (
+				<a class="pn pn-next" href={next.href} rel="next">
+					<span class="pn-dir">
+						Next <span aria-hidden="true">&rarr;</span>
+					</span>
+					<span class="pn-title">{next.title}</span>
+				</a>
+			) : (
+				<span class="pn pn-empty" aria-hidden="true" />
+			)}
+		</nav>
+	)
+}
+
+<style>
+	.prevnext {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-md);
+		margin-top: var(--space-2xl);
+		padding-top: var(--space-lg);
+		border-top: var(--border);
+	}
+	.pn {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3xs);
+		padding: var(--space-md);
+		border: var(--border);
+		border-radius: var(--radius);
+		text-decoration: none;
+		color: inherit;
+		background: var(--color-surface);
+		transition: border-color 0.15s, transform 0.15s;
+	}
+	.pn:hover {
+		border-color: var(--color-accent);
+		transform: translateY(-2px);
+	}
+	.pn-empty {
+		border: none;
+		background: none;
+	}
+	.pn-next {
+		text-align: right;
+		align-items: flex-end;
+	}
+	.pn-dir {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+	.pn-title {
+		font-family: var(--font-serif);
+		font-size: var(--text-md);
+		color: var(--color-ink);
+	}
+	.pn:hover .pn-title {
+		color: var(--color-accent);
+	}
+	@media (max-width: 36rem) {
+		.prevnext {
+			grid-template-columns: 1fr;
+		}
+		.pn-next {
+			text-align: left;
+			align-items: flex-start;
+		}
+		.pn-empty {
+			display: none;
+		}
+	}
+</style>

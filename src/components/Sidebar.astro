@@ -1,52 +1,74 @@
 ---
 // src/components/Sidebar.astro
-// The fixed left navigation rail that replaces the old top header. It is the
-// site's primary landmark set: the brand (links home), the section nav, the
-// contact/social links, a résumé button, and the light/dark theme toggle.
-// HeaderLink marks the active section; the toggle's tiny handler is a bundled
-// Astro <script> (served from /_astro/, i.e. same-origin 'self').
+// The fixed left navigation rail (primary landmark set): brand (links home),
+// section nav, contact/social links, résumé button, and the light/dark toggle.
+//
+// Responsive: on wide screens it's a sticky rail. At <=60rem it collapses into a
+// top bar (brand left + burger right); the nav/contact/résumé/toggle become a
+// drawer toggled by the burger. Both toggle handlers are same-origin files
+// (theme-toggle.js / nav-toggle.js) so they satisfy the strict script-src 'self'
+// CSP without inline scripts.
 import { SITE_AUTHOR, SITE_ROLE, CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 ---
 
-<aside class="sidebar">
-	<a class="brand" href="/">
-		<span class="brand-name"><span class="prompt" aria-hidden="true">&gt;_</span> {SITE_AUTHOR}</span>
-		<span class="brand-role">{SITE_ROLE}</span>
-	</a>
+<aside class="sidebar" id="sidebar">
+	<!-- Mobile-only top bar: compact brand + burger -->
+	<div class="topbar">
+		<a class="brand brand--compact" href="/">
+			<span class="prompt" aria-hidden="true">&gt;_</span> {SITE_AUTHOR}
+		</a>
+		<button
+			type="button"
+			class="burger"
+			aria-controls="sidebar-drawer"
+			aria-expanded="false"
+			aria-label="Open menu"
+		>
+			<span class="burger-icon" aria-hidden="true"></span>
+		</button>
+	</div>
 
-	<nav class="sections" aria-label="Primary">
-		<p class="label nav-label">Sections</p>
-		<HeaderLink class="nav-link" href="/">Home</HeaderLink>
-		<HeaderLink class="nav-link" href="/about">About</HeaderLink>
-		<HeaderLink class="nav-link" href="/projects">Projects</HeaderLink>
-		<HeaderLink class="nav-link" href="/case-studies">Case Studies</HeaderLink>
-		<HeaderLink class="nav-link" href="/blog">Blog</HeaderLink>
-	</nav>
-
-	<div class="sidebar-foot">
-		<nav class="contact" aria-label="Contact and social">
-			<p class="label nav-label">Contact</p>
-			<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-			<a href={GITHUB_URL} target="_blank" rel="me noopener">github <span aria-hidden="true">&#8599;</span></a>
-			<a href={LINKEDIN_URL} target="_blank" rel="me noopener">linkedin <span aria-hidden="true">&#8599;</span></a>
-		</nav>
-
-		<a class="btn resume" href="/resume.pdf">
-			<span aria-hidden="true">&#8595;</span> Résumé · PDF
+	<div class="drawer" id="sidebar-drawer">
+		<a class="brand brand--full" href="/">
+			<span class="brand-name"><span class="prompt" aria-hidden="true">&gt;_</span> {SITE_AUTHOR}</span>
+			<span class="brand-role">{SITE_ROLE}</span>
 		</a>
 
-		<button id="theme-toggle" type="button" class="btn theme-toggle" aria-pressed="false">
-			<span class="theme-icon" aria-hidden="true"></span>
-			<span class="theme-text">Theme</span>
-		</button>
+		<nav class="sections" aria-label="Primary">
+			<p class="label nav-label">Sections</p>
+			<HeaderLink class="nav-link" href="/">Home</HeaderLink>
+			<HeaderLink class="nav-link" href="/about">About</HeaderLink>
+			<HeaderLink class="nav-link" href="/projects">Projects</HeaderLink>
+			<HeaderLink class="nav-link" href="/case-studies">Case Studies</HeaderLink>
+			<HeaderLink class="nav-link" href="/blog">Blog</HeaderLink>
+		</nav>
+
+		<div class="sidebar-foot">
+			<nav class="contact" aria-label="Contact and social">
+				<p class="label nav-label">Contact</p>
+				<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+				<a href={GITHUB_URL} target="_blank" rel="me noopener">github <span aria-hidden="true">&#8599;</span></a>
+				<a href={LINKEDIN_URL} target="_blank" rel="me noopener">linkedin <span aria-hidden="true">&#8599;</span></a>
+			</nav>
+
+			<a class="btn resume" href="/resume.pdf">
+				<span aria-hidden="true">&#8595;</span> Résumé · PDF
+			</a>
+
+			<button id="theme-toggle" type="button" class="btn theme-toggle" aria-pressed="false">
+				<span class="theme-icon" aria-hidden="true"></span>
+				<span class="theme-text">Theme</span>
+			</button>
+		</div>
 	</div>
 </aside>
 
-<!-- Toggle handler kept as a same-origin file (not an Astro-bundled inline
-     script) so it satisfies the strict `script-src 'self'` CSP. `defer` runs it
-     after the button is in the DOM. -->
+<!-- Toggle handlers kept as same-origin files (not Astro-bundled inline scripts)
+     so they satisfy the strict script-src 'self' CSP. `defer` runs them after the
+     markup is in the DOM. -->
 <script is:inline src="/theme-toggle.js" defer></script>
+<script is:inline src="/nav-toggle.js" defer></script>
 
 <style>
 	.sidebar {
@@ -56,19 +78,35 @@ import HeaderLink from './HeaderLink.astro';
 		position: sticky;
 		top: 0;
 		height: 100vh;
+		display: flex;
+		flex-direction: column;
+		border-right: var(--border);
+		background: var(--color-surface);
+	}
+	.drawer {
+		flex: 1;
+		min-height: 0;
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-lg);
 		padding: var(--space-lg) var(--space-md);
-		border-right: var(--border);
-		background: var(--color-surface);
+	}
+
+	/* Top bar is mobile-only */
+	.topbar {
+		display: none;
 	}
 
 	.brand {
 		text-decoration: none;
 		color: var(--color-ink);
 		display: block;
+	}
+	.brand--compact {
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: var(--text-base);
 	}
 	.brand-name {
 		display: block;
@@ -89,7 +127,8 @@ import HeaderLink from './HeaderLink.astro';
 		text-transform: uppercase;
 		color: var(--color-accent);
 	}
-	.brand:hover .brand-name {
+	.brand:hover .brand-name,
+	.brand--compact:hover {
 		color: var(--color-accent);
 	}
 
@@ -165,16 +204,65 @@ import HeaderLink from './HeaderLink.astro';
 		font-size: 1em;
 	}
 
-	/* Stack the rail above the content on narrow screens — CSS only. */
+	/* Burger button (mobile) */
+	.burger {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+	.burger:hover {
+		border-color: var(--color-accent);
+		color: var(--color-accent);
+	}
+	.burger-icon::before {
+		content: '\2630'; /* ☰ */
+		font-size: 1.25rem;
+		line-height: 1;
+	}
+	.burger[aria-expanded='true'] .burger-icon::before {
+		content: '\2715'; /* ✕ */
+	}
+
+	/* ---- Mobile: collapse the rail into a top bar + drawer ---------------- */
 	@media (max-width: 60rem) {
 		.sidebar {
 			flex-basis: auto;
 			width: 100%;
-			position: static;
+			position: sticky;
+			top: 0;
+			z-index: 20;
 			height: auto;
-			overflow: visible;
 			border-right: none;
 			border-bottom: var(--border);
+		}
+		.topbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-sm);
+			padding: var(--space-sm) var(--space-md);
+		}
+		.brand--full {
+			display: none;
+		}
+		.drawer {
+			display: none;
+			flex: none;
+			overflow: visible;
+			gap: var(--space-md);
+			padding: 0 var(--space-md) var(--space-md);
+			border-top: var(--border);
+		}
+		.sidebar[data-open] .drawer {
+			display: flex;
 		}
 		.sidebar-foot {
 			margin-top: var(--space-md);

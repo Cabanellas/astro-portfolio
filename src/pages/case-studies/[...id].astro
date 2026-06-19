@@ -5,16 +5,27 @@
 // the compiled Markdown body (Problem → Solution → Outcome).
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrevNext from '../../components/PrevNext.astro';
 
 export async function getStaticPaths() {
-	const studies = await getCollection('case-studies');
-	return studies.map((study) => ({
-		params: { id: study.id },
-		props: { study },
-	}));
+	const all = await getCollection('case-studies');
+	const listed = all
+		.filter((s) => !s.data.draft)
+		.sort((a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER));
+	return all.map((study) => {
+		const i = listed.findIndex((s) => s.id === study.id);
+		return {
+			params: { id: study.id },
+			props: {
+				study,
+				prev: i > 0 ? listed[i - 1] : undefined,
+				next: i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined,
+			},
+		};
+	});
 }
 
-const { study } = Astro.props;
+const { study, prev, next } = Astro.props;
 const { Content } = await render(study);
 const { title, summary, engagement, duration, tags } = study.data;
 ---
@@ -34,6 +45,12 @@ const { title, summary, engagement, duration, tags } = study.data;
 		<div class="prose">
 			<Content />
 		</div>
+
+		<PrevNext
+			label="More case studies"
+			prev={prev && { href: `/case-studies/${prev.id}/`, title: prev.data.title }}
+			next={next && { href: `/case-studies/${next.id}/`, title: next.data.title }}
+		/>
 	</article>
 </BaseLayout>
 

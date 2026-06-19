@@ -1,12 +1,10 @@
 ---
 // src/pages/about.astro
-// The content-rich landing-style About page: intro + CTAs, a focus/domain/
-// approach strip, skill groups, certifications, and featured projects. The
-// arrays below (highlights, skillGroups, certifications) are simple data so
-// adding or editing an item is a one-line change — edit these to your own.
-import { getCollection } from 'astro:content';
+// About = the narrative DOSSIER (distinct from the Home teaser): a longer bio,
+// a focus/domain/approach strip, skill groups, and certifications. No hero CTAs
+// or project list here — Home owns those. The arrays below are simple data, so
+// editing a skill or cert is a one-line change.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import { SITE_AUTHOR, SITE_ROLE } from '../consts';
 
 const highlights = [
@@ -32,17 +30,13 @@ const certifications = [
 	{ name: 'AWS Certified Security — Specialty', issuer: 'Amazon Web Services' },
 	{ name: 'CompTIA Security+', issuer: 'CompTIA' },
 ];
-
-const featured = (
-	await getCollection('projects', ({ data }) => !data.draft && data.featured)
-).sort((a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER));
 ---
 
 <BaseLayout title="About" description={`About ${SITE_AUTHOR}, an ${SITE_ROLE}.`}>
 	<section class="intro">
 		<p class="eyebrow">// About</p>
-		<h1>{SITE_ROLE}</h1>
-		<p class="lede">Designing identity-first architectures for cloud and hybrid environments.</p>
+		<h1>Background</h1>
+		<p class="lede">{SITE_AUTHOR} — {SITE_ROLE}.</p>
 
 		<div class="prose bio">
 			<p>
@@ -51,16 +45,17 @@ const featured = (
 				and the operational tooling around them.
 			</p>
 			<p>
+				Over the past several years I've led identity-provider migrations, replaced standing
+				privilege with just-in-time access, and rolled out conditional access across hybrid Entra
+				ID and AWS estates — the kind of work that has to be aggressive about least privilege
+				without locking 2,000 colleagues out of production.
+			</p>
+			<p>
 				I work like an engineer who writes everything down — diagrams first, policies as code, and
 				decisions documented. This site is the living index of my labs, automation work and case
-				studies.
+				studies. When I'm not in a policy editor I write about the unglamorous half of IAM —
+				deprovisioning, lifecycle, and the audit trail — on the blog.
 			</p>
-		</div>
-
-		<div class="cta">
-			<a class="btn btn-primary" href="/projects">View Projects <span aria-hidden="true">&rarr;</span></a>
-			<a class="btn" href="/case-studies">Read Case Studies <span aria-hidden="true">&rarr;</span></a>
-			<a class="btn" href="/resume.pdf"><span aria-hidden="true">&#8595;</span> Résumé</a>
 		</div>
 	</section>
 
@@ -76,7 +71,7 @@ const featured = (
 	</section>
 
 	<section class="skills" aria-labelledby="skills-heading">
-		<h2 id="skills-heading" class="sr-only">Skills</h2>
+		<h2 id="skills-heading" class="section-label"><span class="eyebrow">// Skills</span></h2>
 		{
 			skillGroups.map((group) => (
 				<div class="skill-group">
@@ -105,51 +100,33 @@ const featured = (
 		</div>
 	</section>
 
-	{
-		featured.length > 0 && (
-			<section class="featured" aria-labelledby="featured-heading">
-				<h2 id="featured-heading" class="section-label">
-					<span class="eyebrow">// Featured projects</span>
-				</h2>
-				<div class="stack">
-					{featured.map((project) => (
-						<ProjectCard project={project} />
-					))}
-				</div>
-				<p class="see-all">
-					<a href="/projects">See all projects <span aria-hidden="true">&rarr;</span></a>
-				</p>
-			</section>
-		)
-	}
+	<p class="outro">
+		<a class="btn" href="/projects">See projects <span aria-hidden="true">&rarr;</span></a>
+		<a class="btn" href="/resume.pdf"><span aria-hidden="true">&#8595;</span> Résumé · PDF</a>
+	</p>
 </BaseLayout>
 
 <style>
 	.intro {
 		max-width: var(--width-prose);
 	}
-	.intro h1 {
-		margin-block: var(--space-2xs);
-	}
 	.lede {
-		font-size: var(--text-lg);
-		color: var(--color-ink-muted);
-		margin-bottom: var(--space-md);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+		margin-block: var(--space-2xs) var(--space-md);
 	}
 	.bio {
-		margin-bottom: var(--space-lg);
-	}
-	.cta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-xs);
+		color: var(--color-ink);
 	}
 
 	.highlights {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 		gap: var(--space-md);
-		margin-top: var(--space-2xl);
+		margin-top: var(--space-xl);
 	}
 	.highlight {
 		padding: var(--space-md);
@@ -165,7 +142,7 @@ const featured = (
 	}
 
 	.skills {
-		margin-top: var(--space-2xl);
+		margin-top: var(--space-xl);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-md);
@@ -175,11 +152,18 @@ const featured = (
 	}
 
 	.section-label {
-		margin: var(--space-2xl) 0 var(--space-lg);
+		margin: 0 0 var(--space-lg);
 		padding-bottom: var(--space-sm);
 		border-bottom: var(--border);
 		font-size: inherit;
 		font-weight: inherit;
+	}
+	.skills .section-label,
+	.certs .section-label {
+		margin-bottom: var(--space-md);
+	}
+	.certs {
+		margin-top: var(--space-xl);
 	}
 	.cert-grid {
 		display: grid;
@@ -203,19 +187,10 @@ const featured = (
 		color: var(--color-ink-muted);
 	}
 
-	.stack {
+	.outro {
 		display: flex;
-		flex-direction: column;
-		gap: var(--space-md);
-	}
-	.see-all {
-		margin-top: var(--space-lg);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
-	}
-	.see-all a {
-		text-decoration: none;
+		flex-wrap: wrap;
+		gap: var(--space-xs);
+		margin-top: var(--space-xl);
 	}
 </style>

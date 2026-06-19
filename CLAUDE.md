@@ -13,7 +13,7 @@
 - Goal: fast, accessible, enterprise-grade, easy to maintain via Markdown.
 
 ## Stack & hosting
-- **Astro** (static output). **Near-zero client-side JS** — the only first-party script is the light/dark theme toggle (a bundled handler in `Sidebar.astro`) plus the pre-paint `public/theme-init.js`. Don't add more client JS unless a feature genuinely needs it.
+- **Astro** (static output). **Near-zero client-side JS** — the only first-party scripts are three same-origin files: `public/theme-init.js` (pre-paint, no-flash), `public/theme-toggle.js` (light/dark button), and `public/nav-toggle.js` (mobile burger). They're served from `public/` so the strict `script-src 'self'` CSP holds without `'unsafe-inline'`. Don't add more client JS unless a feature genuinely needs it.
 - TypeScript, relaxed.
 - Hosted on **Cloudflare Pages**, auto-deploys from GitHub `main`. Custom domain on Cloudflare.
 
