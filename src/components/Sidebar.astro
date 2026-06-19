@@ -1,10 +1,10 @@
 ---
 // src/components/Sidebar.astro
 // The fixed left navigation rail (primary landmark set): brand (links home),
-// section nav, contact/social links, résumé button, and the light/dark toggle.
+// section nav, contact/social links, resume button, and the light/dark toggle.
 //
 // Responsive: on wide screens it's a sticky rail. At <=60rem it collapses into a
-// top bar (brand left + burger right); the nav/contact/résumé/toggle become a
+// top bar (brand left + burger right); the nav/contact/resume/toggle become a
 // drawer toggled by the burger. Both toggle handlers are same-origin files
 // (theme-toggle.js / nav-toggle.js) so they satisfy the strict script-src 'self'
 // CSP without inline scripts.
@@ -53,7 +53,7 @@ import HeaderLink from './HeaderLink.astro';
 			</nav>
 
 			<a class="btn resume" href="/resume.pdf">
-				<span aria-hidden="true">&#8595;</span> Résumé · PDF
+				<span aria-hidden="true">&#8595;</span> Resume · PDF
 			</a>
 
 			<button id="theme-toggle" type="button" class="btn theme-toggle" aria-pressed="false">
