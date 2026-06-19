@@ -1,19 +1,19 @@
 ---
 // src/layouts/BlogPost.astro
-// Article layout for a single blog post. It keeps its own document shell (rather
-// than BaseLayout) because the hero image and centred title block want a wider
-// canvas than the standard <main> container; everything else uses the shared
-// header/footer, skip-link, and design tokens.
+// Article layout for a single blog post. It keeps its own document shell so the
+// hero image and title block can use the full content column, but reuses the
+// shared sidebar layout, design tokens, and footer. The reading body re-narrows
+// to --width-prose.
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
+import Sidebar from '../components/Sidebar.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, readTime, tags } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,47 +23,80 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 	</head>
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>
-		<Header />
-		<main id="main">
-			<article>
-				<header class="post-header container">
-					<p class="label">
-						<FormattedDate date={pubDate} />
-						{updatedDate && <span> &middot; updated <FormattedDate date={updatedDate} /></span>}
-					</p>
-					<h1>{title}</h1>
-				</header>
-				{
-					heroImage && (
-						<Image class="hero" src={heroImage} width={1280} height={640} alt="" />
-					)
-				}
-				<div class="prose container">
-					<slot />
-				</div>
-			</article>
-		</main>
-		<Footer />
+		<div class="layout">
+			<Sidebar />
+			<div class="content-col">
+				<main id="main">
+					<article>
+						<p class="back"><a href="/blog">&larr; All posts</a></p>
+						<header class="post-header">
+							<p class="label meta">
+								<FormattedDate date={pubDate} />
+								{readTime && <span> &middot; {readTime}</span>}
+								{updatedDate && <span> &middot; updated <FormattedDate date={updatedDate} /></span>}
+							</p>
+							<h1>{title}</h1>
+							{
+								tags.length > 0 && (
+									<ul class="tags post-tags">
+										{tags.map((t) => (
+											<li>{t}</li>
+										))}
+									</ul>
+								)
+							}
+						</header>
+						{
+							heroImage && (
+								<Image class="hero" src={heroImage} width={1280} height={640} alt="" />
+							)
+						}
+						<div class="prose">
+							<slot />
+						</div>
+					</article>
+				</main>
+				<Footer />
+			</div>
+		</div>
 	</body>
 </html>
 
 <style>
-	/* narrow the reading column for both the header and the body */
-	.container {
+	article {
 		max-width: var(--width-prose);
 	}
+	.back {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		margin-bottom: var(--space-lg);
+	}
+	.back a {
+		text-decoration: none;
+		color: var(--color-ink-muted);
+	}
+	.back a:hover {
+		color: var(--color-accent);
+	}
 	.post-header {
-		margin-block: var(--space-lg) var(--space-md);
+		margin-bottom: var(--space-lg);
+	}
+	.meta {
+		margin-bottom: var(--space-sm);
 	}
 	.post-header h1 {
 		margin-top: var(--space-2xs);
 	}
+	.post-tags {
+		margin-top: var(--space-md);
+	}
 	.hero {
 		display: block;
 		width: 100%;
-		max-width: var(--width-wide);
 		height: auto;
-		margin: 0 auto var(--space-lg);
+		margin: 0 0 var(--space-lg);
 		border-radius: var(--radius);
 		border: var(--border);
 		box-shadow: var(--shadow-md);

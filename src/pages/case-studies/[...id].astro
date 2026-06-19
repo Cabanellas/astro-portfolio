@@ -1,0 +1,76 @@
+---
+// src/pages/case-studies/[...id].astro
+// Dynamic case-study detail. getStaticPaths() builds one page per Markdown file;
+// the frontmatter renders a metadata header (engagement, duration, tags) above
+// the compiled Markdown body (Problem → Solution → Outcome).
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+	const studies = await getCollection('case-studies');
+	return studies.map((study) => ({
+		params: { id: study.id },
+		props: { study },
+	}));
+}
+
+const { study } = Astro.props;
+const { Content } = await render(study);
+const { title, summary, engagement, duration, tags } = study.data;
+---
+
+<BaseLayout title={title} description={summary}>
+	<article class="study">
+		<p class="back"><a href="/case-studies">&larr; All case studies</a></p>
+
+		<header class="study-head">
+			<p class="eyebrow">{engagement}</p>
+			<h1>{title}</h1>
+			<p class="summary">{summary}</p>
+			<p class="meta">{duration}</p>
+			{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+		</header>
+
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	.study {
+		max-width: var(--width-prose);
+	}
+	.back {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		margin-bottom: var(--space-lg);
+	}
+	.back a {
+		text-decoration: none;
+		color: var(--color-ink-muted);
+	}
+	.back a:hover {
+		color: var(--color-accent);
+	}
+	.study-head {
+		margin-bottom: var(--space-lg);
+		padding-bottom: var(--space-md);
+		border-bottom: var(--border);
+	}
+	.summary {
+		font-size: var(--text-lg);
+		color: var(--color-ink-muted);
+		margin-block: var(--space-2xs) var(--space-sm);
+	}
+	.meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-ink-muted);
+		margin-block: 0 var(--space-md);
+	}
+</style>

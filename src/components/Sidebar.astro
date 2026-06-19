@@ -1,0 +1,183 @@
+---
+// src/components/Sidebar.astro
+// The fixed left navigation rail that replaces the old top header. It is the
+// site's primary landmark set: the brand (links home), the section nav, the
+// contact/social links, a résumé button, and the light/dark theme toggle.
+// HeaderLink marks the active section; the toggle's tiny handler is a bundled
+// Astro <script> (served from /_astro/, i.e. same-origin 'self').
+import { SITE_AUTHOR, SITE_ROLE, CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
+import HeaderLink from './HeaderLink.astro';
+---
+
+<aside class="sidebar">
+	<a class="brand" href="/">
+		<span class="brand-name"><span class="prompt" aria-hidden="true">&gt;_</span> {SITE_AUTHOR}</span>
+		<span class="brand-role">{SITE_ROLE}</span>
+	</a>
+
+	<nav class="sections" aria-label="Primary">
+		<p class="label nav-label">Sections</p>
+		<HeaderLink class="nav-link" href="/">Home</HeaderLink>
+		<HeaderLink class="nav-link" href="/about">About</HeaderLink>
+		<HeaderLink class="nav-link" href="/projects">Projects</HeaderLink>
+		<HeaderLink class="nav-link" href="/case-studies">Case Studies</HeaderLink>
+		<HeaderLink class="nav-link" href="/blog">Blog</HeaderLink>
+	</nav>
+
+	<div class="sidebar-foot">
+		<nav class="contact" aria-label="Contact and social">
+			<p class="label nav-label">Contact</p>
+			<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+			<a href={GITHUB_URL} target="_blank" rel="me noopener">github <span aria-hidden="true">&#8599;</span></a>
+			<a href={LINKEDIN_URL} target="_blank" rel="me noopener">linkedin <span aria-hidden="true">&#8599;</span></a>
+		</nav>
+
+		<a class="btn resume" href="/resume.pdf">
+			<span aria-hidden="true">&#8595;</span> Résumé · PDF
+		</a>
+
+		<button id="theme-toggle" type="button" class="btn theme-toggle" aria-pressed="false">
+			<span class="theme-icon" aria-hidden="true"></span>
+			<span class="theme-text">Theme</span>
+		</button>
+	</div>
+</aside>
+
+<!-- Toggle handler kept as a same-origin file (not an Astro-bundled inline
+     script) so it satisfies the strict `script-src 'self'` CSP. `defer` runs it
+     after the button is in the DOM. -->
+<script is:inline src="/theme-toggle.js" defer></script>
+
+<style>
+	.sidebar {
+		flex: 0 0 var(--sidebar-width);
+		width: var(--sidebar-width);
+		align-self: stretch;
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-lg);
+		padding: var(--space-lg) var(--space-md);
+		border-right: var(--border);
+		background: var(--color-surface);
+	}
+
+	.brand {
+		text-decoration: none;
+		color: var(--color-ink);
+		display: block;
+	}
+	.brand-name {
+		display: block;
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: var(--text-base);
+		letter-spacing: -0.01em;
+	}
+	.prompt {
+		color: var(--color-accent);
+	}
+	.brand-role {
+		display: block;
+		margin-top: var(--space-3xs);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+	.brand:hover .brand-name {
+		color: var(--color-accent);
+	}
+
+	.nav-label {
+		margin: 0 0 var(--space-xs);
+	}
+
+	.sections {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+	}
+	/* HeaderLink renders the <a>; style it here via :global. */
+	.sections :global(.nav-link) {
+		padding: var(--space-2xs) var(--space-xs);
+		margin-bottom: var(--space-3xs);
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		color: var(--color-ink-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		transition: color 0.15s, border-color 0.15s;
+	}
+	.sections :global(.nav-link)::before {
+		content: '/ ';
+		color: var(--color-ink-muted);
+		opacity: 0.6;
+	}
+	.sections :global(.nav-link:hover) {
+		color: var(--color-accent);
+	}
+	.sections :global(.nav-link.active) {
+		color: var(--color-accent);
+		border-color: var(--color-accent);
+	}
+	.sections :global(.nav-link.active)::before {
+		color: var(--color-accent);
+		opacity: 1;
+	}
+
+	.sidebar-foot {
+		margin-top: auto;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-md);
+		padding-top: var(--space-md);
+		border-top: var(--border);
+	}
+	.contact {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2xs);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+	}
+	.contact a {
+		color: var(--color-ink-muted);
+		text-decoration: none;
+	}
+	.contact a:hover {
+		color: var(--color-accent);
+	}
+
+	.resume,
+	.theme-toggle {
+		justify-content: center;
+		width: 100%;
+	}
+	.theme-toggle {
+		text-transform: none;
+		letter-spacing: var(--tracking-label);
+	}
+	.theme-icon {
+		font-size: 1em;
+	}
+
+	/* Stack the rail above the content on narrow screens — CSS only. */
+	@media (max-width: 60rem) {
+		.sidebar {
+			flex-basis: auto;
+			width: 100%;
+			position: static;
+			height: auto;
+			overflow: visible;
+			border-right: none;
+			border-bottom: var(--border);
+		}
+		.sidebar-foot {
+			margin-top: var(--space-md);
+		}
+	}
+</style>

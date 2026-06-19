@@ -2,6 +2,7 @@
 title: "Conditional Access Without the Lockouts"
 description: "How to roll out Conditional Access policies aggressively without locking yourself — or 2,000 colleagues — out of production."
 pubDate: 2026-03-04
+readTime: "7 min read"
 tags: ["entra-id", "conditional-access", "zero-trust"]
 draft: false
 ---

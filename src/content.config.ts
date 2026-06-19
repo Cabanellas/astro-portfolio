@@ -31,8 +31,25 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: image().optional(),
     tags: z.array(z.string()).default([]),
+    readTime: z.string().optional(),    // e.g. "8 min read" — shown on cards + post header
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { projects, blog };
+// Real engagements, structured problem → solution → outcome. Same Markdown-only
+// workflow as projects/blog: dropping a .md file in src/content/case-studies/
+// publishes it; no layout edits required.
+const caseStudies = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/case-studies' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),                 // one-liner shown on cards
+    engagement: z.string(),              // e.g. "Healthcare SaaS · 600 employees"
+    duration: z.string(),                // e.g. "9 weeks"
+    tags: z.array(z.string()).default([]),
+    order: z.number().default(0),        // manual sort control
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, blog, 'case-studies': caseStudies };

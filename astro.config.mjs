@@ -16,7 +16,37 @@ export default defineConfig({
 		syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
 		// Render ```mermaid fences to static inline SVG at build time via headless
 		// Chromium — zero client-side JavaScript ships to the visitor.
-		rehypePlugins: [[rehypeMermaid, { strategy: 'inline-svg' }]],
+		rehypePlugins: [
+			[
+				rehypeMermaid,
+				{
+					strategy: 'inline-svg',
+					// htmlLabels:false makes labels real SVG <text>, which the build
+					// browser sizes from the actual glyph box — so node boxes fit their
+					// text and labels stop getting clipped. `theme: 'base'` keeps the
+					// markup neutral; the live colours come from global.css (which
+					// recolours the baked SVG per active light/dark theme).
+					mermaidConfig: {
+						theme: 'base',
+						// A metric-stable font so the box widths measured by the build
+						// browser match the visitor's browser (the default includes
+						// "trebuchet ms", which is absent on the Linux build → the old
+						// clipping). htmlLabels:false renders labels as SVG <text>.
+						fontFamily: 'arial, helvetica, sans-serif',
+						htmlLabels: false,
+						flowchart: {
+							htmlLabels: false,
+							useMaxWidth: true,
+							padding: 16,
+							nodeSpacing: 60,
+							rankSpacing: 60,
+							diagramPadding: 12,
+						},
+						themeVariables: { fontSize: '15px' },
+					},
+				},
+			],
+		],
 	},
 	fonts: [
 		{
@@ -50,6 +80,19 @@ export default defineConfig({
 			cssVariable: '--font-jetbrains-mono',
 			fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
 			weights: [400, 500, 700],
+			styles: ['normal'],
+			subsets: ['latin'],
+			display: 'swap',
+		},
+		{
+			// Fraunces — the serif display face used for headings. Same self-hosted
+			// pipeline as JetBrains Mono (downloaded at build, no third-party request,
+			// no npm dependency). Optical-size axis tuned for display via `opsz`.
+			provider: fontProviders.google(),
+			name: 'Fraunces',
+			cssVariable: '--font-fraunces',
+			fallbacks: ['Georgia', 'Times New Roman', 'serif'],
+			weights: [400, 600, 700],
 			styles: ['normal'],
 			subsets: ['latin'],
 			display: 'swap',

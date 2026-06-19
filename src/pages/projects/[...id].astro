@@ -25,7 +25,7 @@ const { title, summary, role, stack, repo, date } = project.data;
 		<p class="back"><a href="/projects">&larr; All projects</a></p>
 
 		<header class="project-head">
-			{role && <p class="label">{role}</p>}
+			{role && <p class="eyebrow">{role}</p>}
 			<h1>{title}</h1>
 			<p class="summary">{summary}</p>
 			{stack.length > 0 && <ul class="tags">{stack.map((t) => <li>{t}</li>)}</ul>}
@@ -48,13 +48,13 @@ const { title, summary, role, stack, repo, date } = project.data;
 <style>
 	.project {
 		max-width: var(--width-prose);
-		margin-inline: auto;
-		padding-block: var(--space-lg) var(--space-2xl);
 	}
 	.back {
 		font-family: var(--font-mono);
 		font-size: var(--text-sm);
-		margin-bottom: var(--space-md);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		margin-bottom: var(--space-lg);
 	}
 	.back a {
 		text-decoration: none;

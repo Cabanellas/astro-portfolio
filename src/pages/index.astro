@@ -1,11 +1,11 @@
 ---
 // src/pages/index.astro
-// Home: a restrained hero (who + one-line value prop), the three primary CTAs,
-// and a "selected work" grid of featured projects pulled from the collection.
+// Home: a restrained hero (who + one-line value prop), the primary CTAs, and a
+// "selected work" stack of featured projects pulled from the collection.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { SITE_AUTHOR } from '../consts';
+import { SITE_AUTHOR, SITE_ROLE } from '../consts';
 
 const featured = (
 	await getCollection('projects', ({ data }) => !data.draft && data.featured)
@@ -17,29 +17,33 @@ const featured = (
 	description="Cybersecurity and IAM engineer focused on identity, least-privilege access, and zero-trust architecture."
 >
 	<section class="hero">
-		<p class="label">Cybersecurity &middot; Identity &amp; Access Management</p>
+		<p class="eyebrow">// {SITE_ROLE}</p>
 		<h1>{SITE_AUTHOR}</h1>
 		<p class="lede">
-			I design identity and access systems that make least privilege the default across Entra ID, AWS, and the messy hybrid in between.
+			I design identity and access systems that make least privilege the default across Entra ID,
+			AWS, and the messy hybrid in between.
 		</p>
 		<div class="cta">
-			<a class="btn btn-primary" href="/projects">View Projects</a>
-			<a class="btn" href="/resume.pdf">Download Resume</a>
-			<a class="btn" href="/contact">Contact</a>
+			<a class="btn btn-primary" href="/projects">View Projects <span aria-hidden="true">&rarr;</span></a>
+			<a class="btn" href="/case-studies">Read Case Studies <span aria-hidden="true">&rarr;</span></a>
+			<a class="btn" href="/resume.pdf"><span aria-hidden="true">&#8595;</span> Résumé</a>
 		</div>
 	</section>
 
 	{
 		featured.length > 0 && (
 			<section class="featured" aria-labelledby="featured-heading">
-				<h2 id="featured-heading" class="label section-label">
-					Selected work
+				<h2 id="featured-heading" class="section-label">
+					<span class="eyebrow">// Selected work</span>
 				</h2>
-				<div class="grid">
+				<div class="stack">
 					{featured.map((project) => (
 						<ProjectCard project={project} />
 					))}
 				</div>
+				<p class="see-all">
+					<a href="/projects">See all projects <span aria-hidden="true">&rarr;</span></a>
+				</p>
 			</section>
 		)
 	}
@@ -48,7 +52,7 @@ const featured = (
 <style>
 	.hero {
 		max-width: var(--width-prose);
-		padding-block: var(--space-2xl) var(--space-xl);
+		padding-bottom: var(--space-xl);
 	}
 	.hero h1 {
 		margin-block: var(--space-2xs);
@@ -68,12 +72,19 @@ const featured = (
 		border-bottom: var(--border);
 		margin-bottom: var(--space-lg);
 	}
-	.featured {
-		padding-bottom: var(--space-2xl);
-	}
-	.grid {
-		display: grid;
+	.stack {
+		display: flex;
+		flex-direction: column;
 		gap: var(--space-md);
-		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+	}
+	.see-all {
+		margin-top: var(--space-lg);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+	}
+	.see-all a {
+		text-decoration: none;
 	}
 </style>

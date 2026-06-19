@@ -2,6 +2,7 @@
 title: "SCIM Provisioning: The Part Everyone Forgets"
 description: "Provisioning gets the demo; deprovisioning gets the audit finding. A short argument for designing the offboarding path first."
 pubDate: 2026-01-19
+readTime: "5 min read"
 tags: ["scim", "lifecycle", "provisioning"]
 draft: false
 ---

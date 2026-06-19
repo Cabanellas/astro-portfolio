@@ -14,6 +14,7 @@
   # Force HTTPS for two years, including subdomains; eligible for the preload list.
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   # Content Security Policy. style-src needs 'unsafe-inline' ONLY because build-time
-  # Mermaid SVGs carry inline style attributes; scripts stay strict ('self') since
-  # the site ships no client-side JavaScript.
+  # Mermaid SVGs carry inline style attributes. script-src stays strict ('self'):
+  # the only first-party scripts are the same-origin theme toggle (/_astro/*) and
+  # the pre-paint /theme-init.js — both covered by 'self', no 'unsafe-inline'.
   Content-Security-Policy: default-src 'self'; base-uri 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests

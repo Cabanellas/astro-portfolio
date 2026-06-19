@@ -1,25 +1,34 @@
 ---
 // src/components/ProjectCard.astro
-// A single project teaser used on the home page and the projects listing.
-// The whole card is one link; the stack chips reuse the global .tags utility.
+// A single project teaser used on the home page, the projects listing, and the
+// About page's featured list. The whole card is one link; the role acts as the
+// eyebrow, the year sits opposite it, and the stack chips reuse global .tags.
 import type { CollectionEntry } from 'astro:content';
 interface Props {
 	project: CollectionEntry<'projects'>;
 }
 const { project } = Astro.props;
-const { title, summary, role, stack } = project.data;
+const { title, summary, role, stack, date } = project.data;
+const year = date.getFullYear();
+const MAX_TAGS = 5;
+const shown = stack.slice(0, MAX_TAGS);
+const overflow = stack.length - shown.length;
 ---
 
 <a class="card" href={`/projects/${project.id}/`}>
-	{role && <p class="label">{role}</p>}
-	<h3>{title}</h3>
+	<div class="card-top">
+		{role && <span class="role">{role}</span>}
+		<span class="year">{year}</span>
+	</div>
+	<h3>{title} <span class="arrow" aria-hidden="true">&#8599;</span></h3>
 	<p class="summary">{summary}</p>
 	{
-		stack.length > 0 && (
+		shown.length > 0 && (
 			<ul class="tags">
-				{stack.slice(0, 4).map((tech) => (
+				{shown.map((tech) => (
 					<li>{tech}</li>
 				))}
+				{overflow > 0 && <li class="more">+{overflow}</li>}
 			</ul>
 		)
 	}
@@ -27,11 +36,8 @@ const { title, summary, role, stack } = project.data;
 
 <style>
 	.card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2xs);
-		height: 100%;
-		padding: var(--space-md);
+		display: block;
+		padding: var(--space-md) var(--space-lg);
 		background: var(--color-surface);
 		border: var(--border);
 		border-radius: var(--radius);
@@ -44,20 +50,42 @@ const { title, summary, role, stack } = project.data;
 		box-shadow: var(--shadow-md);
 		transform: translateY(-2px);
 	}
-	.card h3 {
-		margin: 0;
-		font-size: var(--text-lg);
+	.card-top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-2xs) var(--space-md);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
 	}
-	.card:hover h3 {
-		color: var(--color-accent-strong);
+	.role {
+		color: var(--color-accent);
+	}
+	.year {
+		color: var(--color-ink-muted);
+	}
+	.card h3 {
+		margin: var(--space-sm) 0 var(--space-2xs);
+		font-size: var(--text-xl);
+	}
+	.arrow {
+		color: var(--color-ink-muted);
+		font-size: 0.7em;
+		vertical-align: middle;
+	}
+	.card:hover h3,
+	.card:hover .arrow {
+		color: var(--color-accent);
 	}
 	.summary {
-		margin: 0;
+		margin: 0 0 var(--space-md);
 		color: var(--color-ink-muted);
 		font-size: var(--text-base);
 	}
-	.tags {
-		margin-top: auto;
-		padding-top: var(--space-2xs);
+	.more {
+		border-color: transparent !important;
+		color: var(--color-ink-muted);
 	}
 </style>

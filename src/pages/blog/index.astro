@@ -1,7 +1,7 @@
 ---
 // src/pages/blog/index.astro
 // Blog listing. Uses the shared BaseLayout shell; drafts are filtered out and
-// posts are shown newest-first as a responsive card grid.
+// posts are shown newest-first as a single-column stack with date · read time.
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -12,10 +12,10 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 );
 ---
 
-<BaseLayout title="Blog">
+<BaseLayout title="Blog" description="Notes on identity, access, and security engineering.">
 	<header class="page-head">
-		<p class="label">Writing</p>
-		<h1>Blog</h1>
+		<p class="eyebrow">// Blog</p>
+		<h1>Writing</h1>
 		<p class="lede">Notes on identity, access, and security engineering.</p>
 	</header>
 
@@ -27,11 +27,19 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 						{post.data.heroImage && (
 							<Image class="thumb" src={post.data.heroImage} width={720} height={360} alt="" />
 						)}
-						<p class="label">
+						<p class="label meta">
 							<FormattedDate date={post.data.pubDate} />
+							{post.data.readTime && <span> &middot; {post.data.readTime}</span>}
 						</p>
 						<h2>{post.data.title}</h2>
 						<p class="excerpt">{post.data.description}</p>
+						{post.data.tags.length > 0 && (
+							<ul class="tags">
+								{post.data.tags.map((t) => (
+									<li>{t}</li>
+								))}
+							</ul>
+						)}
 					</a>
 				</li>
 			))
@@ -41,43 +49,61 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 
 <style>
 	.page-head {
-		margin-block: var(--space-lg) var(--space-md);
+		max-width: var(--width-prose);
+		margin-bottom: var(--space-xl);
 	}
 	.lede {
+		font-size: var(--text-lg);
 		color: var(--color-ink-muted);
-		max-width: var(--width-prose);
+		margin: 0;
 	}
 	.post-list {
 		list-style: none;
 		padding: 0;
-		margin: var(--space-lg) 0 0;
-		display: grid;
-		gap: var(--space-lg);
-		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-md);
+	}
+	.post-list > li {
+		margin: 0;
 	}
 	.post-list a {
 		display: block;
+		padding: var(--space-md) var(--space-lg);
+		background: var(--color-surface);
+		border: var(--border);
+		border-radius: var(--radius);
 		text-decoration: none;
 		color: inherit;
+		transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+	}
+	.post-list a:hover {
+		border-color: var(--color-accent);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-2px);
 	}
 	.thumb {
 		width: 100%;
 		height: auto;
 		aspect-ratio: 2 / 1;
 		object-fit: cover;
-		border-radius: var(--radius);
+		border-radius: var(--radius-sm);
 		border: var(--border);
-		margin-bottom: var(--space-xs);
+		margin-bottom: var(--space-sm);
+	}
+	.meta {
+		margin: 0 0 var(--space-2xs);
 	}
 	.post-list h2 {
-		font-size: var(--text-lg);
+		font-size: var(--text-xl);
 		margin: var(--space-3xs) 0;
 	}
 	.post-list a:hover h2 {
-		color: var(--color-accent-strong);
+		color: var(--color-accent);
 	}
 	.excerpt {
-		margin: 0;
+		margin: 0 0 var(--space-md);
 		font-size: var(--text-base);
 		color: var(--color-ink-muted);
 	}

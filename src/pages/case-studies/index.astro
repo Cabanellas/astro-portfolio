@@ -1,0 +1,47 @@
+---
+// src/pages/case-studies/index.astro
+// Case Studies listing. Loads all non-draft entries, sorts by `order`, and
+// renders them as a single-column stack of CaseStudyCards.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseStudyCard from '../../components/CaseStudyCard.astro';
+
+const studies = (await getCollection('case-studies', ({ data }) => !data.draft)).sort(
+	(a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER),
+);
+---
+
+<BaseLayout
+	title="Case Studies"
+	description="Real engagements, structured as problem → solution → outcome."
+>
+	<header class="page-head">
+		<p class="eyebrow">// Case Studies</p>
+		<h1>Case Studies</h1>
+		<p class="lede">
+			Real engagements, structured as problem &rarr; solution &rarr; outcome. Names are abstracted;
+			the engineering decisions are not.
+		</p>
+	</header>
+
+	<div class="stack">
+		{studies.map((study) => <CaseStudyCard study={study} />)}
+	</div>
+</BaseLayout>
+
+<style>
+	.page-head {
+		max-width: var(--width-prose);
+		margin-bottom: var(--space-xl);
+	}
+	.lede {
+		font-size: var(--text-lg);
+		color: var(--color-ink-muted);
+		margin: 0;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-md);
+	}
+</style>

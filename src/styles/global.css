@@ -1,28 +1,39 @@
 /*
   global.css — the single source of truth for design tokens and base element
-  styles. Every colour, font, size, and space below is a CSS custom property in
-  :root, so the whole site is retuned from this one block. Components reference
-  these tokens and never hardcode a hex value or a pixel size.
+  styles. Every colour, font, size, and space below is a CSS custom property, so
+  the whole site is retuned from this one block. Components reference these tokens
+  and never hardcode a hex value or a pixel size.
 
-  Design direction: near-black ink on off-white paper, ONE accent (deep teal),
-  a legible sans (Atkinson Hyperlegible) for UI, a monospace (JetBrains Mono)
-  for labels / metadata / code, generous whitespace, strong type hierarchy.
+  Design direction: a technical, two-theme system. ONE accent (cyan) over a
+  near-white "paper" (light) or a deep navy (dark). A serif display face for
+  headings, a legible sans (Atkinson Hyperlegible) for UI text, and a monospace
+  (JetBrains Mono) for labels / metadata / code. Generous whitespace, a fixed
+  left sidebar, strong type hierarchy.
+
+  The active theme is chosen by `data-theme` on <html> (set before first paint by
+  /theme-init.js); `prefers-color-scheme` is the no-JS fallback below.
 */
 
 :root {
-	/* ---- Colour ---------------------------------------------------------- */
+	color-scheme: light;
+
+	/* ---- Colour (light) -------------------------------------------------- */
 	--color-paper: #f7f6f2; /* page background (off-white) */
 	--color-surface: #fffefb; /* cards / raised panels */
 	--color-ink: #15171c; /* headings + primary text (near-black) */
 	--color-ink-muted: #565a63; /* metadata / secondary text (AA on paper) */
 	--color-border: #e4e2d9; /* hairlines, card edges */
-	--color-accent: #0e6b6b; /* links + accent — AA (≈5.5:1) on paper */
-	--color-accent-strong: #0a5050; /* hover / active */
-	--color-accent-wash: #e7efed; /* subtle accent background tint */
-	--color-selection: #cfe6e3;
+	--color-accent: #0e7490; /* links + accent — AA on paper */
+	--color-accent-strong: #155e75; /* hover / active */
+	--color-accent-wash: #e4f1f5; /* subtle accent background tint */
+	--color-selection: #c9e8f0;
+
+	--shadow-sm: 0 1px 2px rgba(21, 23, 28, 0.06);
+	--shadow-md: 0 6px 24px rgba(21, 23, 28, 0.08);
 
 	/* ---- Typography ------------------------------------------------------ */
 	--font-sans: var(--font-atkinson), system-ui, -apple-system, sans-serif;
+	--font-serif: var(--font-fraunces), Georgia, 'Times New Roman', serif;
 	--font-mono: var(--font-jetbrains-mono), ui-monospace, 'SFMono-Regular', monospace;
 
 	/* Type scale — 1.25 (major third); the display size is fluid */
@@ -35,9 +46,9 @@
 	--text-2xl: 2.197rem;
 	--text-3xl: clamp(2.4rem, 1.6rem + 3.2vw, 3.3rem);
 
-	--leading-tight: 1.15;
+	--leading-tight: 1.12;
 	--leading-normal: 1.65;
-	--tracking-label: 0.08em; /* letter-spacing for mono labels */
+	--tracking-label: 0.12em; /* letter-spacing for mono labels */
 
 	/* ---- Spacing --------------------------------------------------------- */
 	--space-3xs: 0.25rem;
@@ -50,15 +61,46 @@
 	--space-2xl: 6rem;
 
 	/* ---- Layout ---------------------------------------------------------- */
+	--sidebar-width: 17rem;
 	--width-prose: 46rem; /* article / reading column */
-	--width-wide: 64rem; /* listings + grids */
+	--width-wide: 60rem; /* listings + grids */
 	--radius: 8px;
 	--radius-sm: 4px;
 	--border: 1px solid var(--color-border);
+}
 
-	/* ---- Elevation ------------------------------------------------------- */
-	--shadow-sm: 0 1px 2px rgba(21, 23, 28, 0.06);
-	--shadow-md: 0 6px 24px rgba(21, 23, 28, 0.08);
+/* ---- Dark theme: explicit choice ------------------------------------------ */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--color-paper: #0a0e16; /* deep navy page background */
+	--color-surface: #111722; /* cards / raised panels */
+	--color-ink: #e6edf3; /* headings + primary text (near-white) */
+	--color-ink-muted: #8b97a7; /* metadata / secondary text (AA on navy) */
+	--color-border: #1d2632; /* hairlines, card edges */
+	--color-accent: #38bdf8; /* links + accent — bright cyan, AA on navy */
+	--color-accent-strong: #7dd3fc; /* hover / active (brighter on dark) */
+	--color-accent-wash: rgba(56, 189, 248, 0.1);
+	--color-selection: rgba(56, 189, 248, 0.3);
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* No-JS / pre-paint fallback: honour the OS when no explicit choice is stored. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		color-scheme: dark;
+		--color-paper: #0a0e16;
+		--color-surface: #111722;
+		--color-ink: #e6edf3;
+		--color-ink-muted: #8b97a7;
+		--color-border: #1d2632;
+		--color-accent: #38bdf8;
+		--color-accent-strong: #7dd3fc;
+		--color-accent-wash: rgba(56, 189, 248, 0.1);
+		--color-selection: rgba(56, 189, 248, 0.3);
+		--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+		--shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
+	}
 }
 
 /* ---- Base ---------------------------------------------------------------- */
@@ -84,10 +126,6 @@ body {
 	-webkit-font-smoothing: antialiased;
 	word-wrap: break-word;
 	overflow-wrap: break-word;
-	/* sticky-footer: header + main + footer fill at least the viewport */
-	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
 }
 
 ::selection {
@@ -102,9 +140,36 @@ body {
 	padding-inline: var(--space-sm);
 }
 
-main {
-	flex: 1 0 auto; /* push the footer down on short pages */
+/* The fixed-sidebar shell used by BaseLayout and BlogPost. On wide screens the
+   sidebar is a sticky rail; on narrow screens the whole thing stacks (CSS only,
+   no JavaScript). */
+.layout {
+	display: flex;
+	align-items: flex-start;
+	min-height: 100vh;
+}
+.layout > .content-col {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+.content-col > main {
+	flex: 1 0 auto;
 	width: 100%;
+	max-width: var(--width-wide);
+	padding: var(--space-2xl) var(--space-xl);
+}
+
+@media (max-width: 60rem) {
+	.layout {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.content-col > main {
+		padding: var(--space-lg) var(--space-md);
+	}
 }
 
 /* ---- Headings + text ----------------------------------------------------- */
@@ -117,11 +182,19 @@ h6 {
 	margin: 0 0 var(--space-xs);
 	color: var(--color-ink);
 	line-height: var(--leading-tight);
-	font-weight: 700;
+	font-weight: 600;
 	letter-spacing: -0.01em;
+}
+/* Display headings use the serif face; sub-headings stay sans for clarity. */
+h1,
+h2,
+h3 {
+	font-family: var(--font-serif);
+	font-weight: 600;
 }
 h1 {
 	font-size: var(--text-3xl);
+	letter-spacing: -0.02em;
 }
 h2 {
 	font-size: var(--text-2xl);
@@ -233,6 +306,16 @@ pre > code {
 	color: var(--color-ink-muted);
 }
 
+/* The accented "// SECTION" eyebrow above page headings */
+.eyebrow {
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+	color: var(--color-accent);
+	margin: 0 0 var(--space-sm);
+}
+
 /* ---- Accessibility ------------------------------------------------------- */
 :focus-visible {
 	outline: 2px solid var(--color-accent);
@@ -282,7 +365,7 @@ pre > code {
 	}
 }
 
-/* ---- Prose: rendered markdown bodies (projects + blog) ------------------- */
+/* ---- Prose: rendered markdown bodies (projects, blog, case studies) ------- */
 .prose {
 	font-size: var(--text-md);
 }
@@ -298,7 +381,11 @@ pre > code {
 .prose img {
 	border-radius: var(--radius);
 }
-/* Mermaid renders to inline SVG at build time — centre + constrain it */
+
+/* Mermaid renders to inline SVG at build time (htmlLabels:false → SVG <text>,
+   which the build browser sizes from the real glyph box, so labels are never
+   clipped). The diagram is baked once, so we recolour it here with the active
+   theme's tokens — !important overrides Mermaid's in-SVG <style> block. */
 .prose svg[id^='mermaid'],
 .prose p > svg {
 	display: block;
@@ -306,32 +393,72 @@ pre > code {
 	height: auto;
 	margin-inline: auto;
 }
+.prose svg[id^='mermaid'] .node rect,
+.prose svg[id^='mermaid'] .node circle,
+.prose svg[id^='mermaid'] .node ellipse,
+.prose svg[id^='mermaid'] .node polygon,
+.prose svg[id^='mermaid'] .node path {
+	fill: var(--color-surface) !important;
+	stroke: var(--color-accent) !important;
+}
+.prose svg[id^='mermaid'] .cluster rect {
+	fill: var(--color-accent-wash) !important;
+	stroke: var(--color-border) !important;
+}
+.prose svg[id^='mermaid'] .label,
+.prose svg[id^='mermaid'] .nodeLabel,
+.prose svg[id^='mermaid'] .edgeLabel,
+.prose svg[id^='mermaid'] text,
+.prose svg[id^='mermaid'] span {
+	fill: var(--color-ink) !important;
+	color: var(--color-ink) !important;
+	background-color: transparent !important;
+}
+.prose svg[id^='mermaid'] .cluster-label text,
+.prose svg[id^='mermaid'] .cluster span {
+	fill: var(--color-ink-muted) !important;
+	color: var(--color-ink-muted) !important;
+}
+.prose svg[id^='mermaid'] .edgePath .path,
+.prose svg[id^='mermaid'] .flowchart-link {
+	stroke: var(--color-ink-muted) !important;
+}
+.prose svg[id^='mermaid'] marker {
+	fill: var(--color-ink-muted) !important;
+	stroke: var(--color-ink-muted) !important;
+}
 
 /* ---- Buttons ------------------------------------------------------------- */
 .btn {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2xs);
 	font-family: var(--font-mono);
 	font-size: var(--text-sm);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
 	line-height: 1.2;
-	padding: var(--space-2xs) var(--space-sm);
-	border: 1px solid var(--color-ink);
+	padding: var(--space-xs) var(--space-sm);
+	border: 1px solid var(--color-border);
 	border-radius: var(--radius-sm);
 	color: var(--color-ink);
 	text-decoration: none;
+	background: transparent;
+	cursor: pointer;
 	transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
 .btn:hover {
-	border-color: var(--color-accent-strong);
-	color: var(--color-accent-strong);
+	border-color: var(--color-accent);
+	color: var(--color-accent);
 }
 .btn-primary {
-	background: var(--color-accent);
-	border-color: var(--color-accent);
+	background: var(--color-ink);
+	border-color: var(--color-ink);
 	color: var(--color-paper);
 }
 .btn-primary:hover {
-	background: var(--color-accent-strong);
-	border-color: var(--color-accent-strong);
+	background: var(--color-accent);
+	border-color: var(--color-accent);
 	color: var(--color-paper);
 }
 
@@ -347,8 +474,8 @@ pre > code {
 .tags li {
 	font-family: var(--font-mono);
 	font-size: var(--text-xs);
-	padding: 0.15em 0.6em;
+	padding: 0.2em 0.6em;
 	border: var(--border);
-	border-radius: 999px;
+	border-radius: var(--radius-sm);
 	color: var(--color-ink-muted);
 }

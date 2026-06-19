@@ -1,50 +1,43 @@
 ---
 // src/components/Footer.astro
-// Site contentinfo: copyright plus the real contact/social links (from consts).
-import { SITE_AUTHOR, CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
+// Slim contentinfo line at the bottom of the content column. Contact/social
+// links now live in the Sidebar, so the footer is just provenance: copyright
+// plus a "living documentation" note with the last-updated date.
+import { SITE_AUTHOR } from '../consts';
 const year = new Date().getFullYear();
+const lastUpdated = new Date().toISOString().slice(0, 10);
 ---
 
 <footer>
-	<div class="container bar">
-		<p class="copy">&copy; {year} {SITE_AUTHOR}</p>
-		<nav class="links" aria-label="Contact and social">
-			<a href={`mailto:${CONTACT_EMAIL}`}>Email</a>
-			<a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn</a>
-			<a href={GITHUB_URL} target="_blank" rel="me noopener">GitHub</a>
-		</nav>
-	</div>
+	<p class="copy">&copy; {year} {SITE_AUTHOR}</p>
+	<p class="note">built as living documentation &middot; last updated {lastUpdated}</p>
 </footer>
 
 <style>
 	footer {
-		border-top: var(--border);
-		background: var(--color-surface);
-		margin-top: var(--space-2xl);
-	}
-	.bar {
+		flex-shrink: 0;
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: baseline;
 		justify-content: space-between;
 		gap: var(--space-2xs) var(--space-md);
-		padding-block: var(--space-md);
+		max-width: var(--width-wide);
+		margin-top: var(--space-2xl);
+		padding: var(--space-md) var(--space-xl);
+		border-top: var(--border);
 		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
 		color: var(--color-ink-muted);
 	}
-	.copy {
+	.copy,
+	.note {
 		margin: 0;
 	}
-	.links {
-		display: flex;
-		gap: var(--space-md);
-	}
-	.links a {
-		color: var(--color-ink-muted);
-		text-decoration: none;
-	}
-	.links a:hover {
-		color: var(--color-accent-strong);
+	@media (max-width: 60rem) {
+		footer {
+			padding: var(--space-md);
+		}
 	}
 </style>

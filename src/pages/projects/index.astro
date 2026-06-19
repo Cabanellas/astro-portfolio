@@ -1,7 +1,7 @@
 ---
 // src/pages/projects/index.astro
 // Projects listing. Loads all non-draft projects, sorts by `order` (items
-// without one fall to the end), and renders them as a responsive card grid.
+// without one fall to the end), and renders them as a single-column stack.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
@@ -11,14 +11,17 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 );
 ---
 
-<BaseLayout title="Projects" description="Selected cybersecurity and IAM case studies.">
+<BaseLayout title="Projects" description="Architecture diagrams, design decisions, and the runbooks that make them operable.">
 	<header class="page-head">
-		<p class="label">Work</p>
-		<h1>Projects</h1>
-		<p class="lede">Selected identity, access, and security engineering case studies.</p>
+		<p class="eyebrow">// Projects</p>
+		<h1>Projects &amp; Labs</h1>
+		<p class="lede">
+			Architecture diagrams, design decisions and the runbooks that make them operable. Each
+			project includes a write-up oriented to engineers and auditors, not marketing.
+		</p>
 	</header>
 
-	<div class="grid">
+	<div class="stack">
 		{projects.map((project) => <ProjectCard project={project} />)}
 	</div>
 </BaseLayout>
@@ -26,15 +29,16 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 <style>
 	.page-head {
 		max-width: var(--width-prose);
-		margin-block: var(--space-lg) var(--space-md);
+		margin-bottom: var(--space-xl);
 	}
 	.lede {
+		font-size: var(--text-lg);
 		color: var(--color-ink-muted);
+		margin: 0;
 	}
-	.grid {
-		display: grid;
+	.stack {
+		display: flex;
+		flex-direction: column;
 		gap: var(--space-md);
-		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		margin-bottom: var(--space-2xl);
 	}
 </style>

@@ -12,7 +12,7 @@ const pretty = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 <BaseLayout title="Contact" description="Get in touch about identity and security engineering roles or consulting.">
 	<div class="contact">
 		<header class="page-head">
-			<p class="label">Contact</p>
+			<p class="eyebrow">// Contact</p>
 			<h1>Get in touch</h1>
 			<p class="lede">
 				The fastest way to reach me is email. I'm open to roles and consulting in identity and
@@ -40,13 +40,12 @@ const pretty = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 <style>
 	.contact {
 		max-width: var(--width-prose);
-		margin-inline: auto;
-		padding-block: var(--space-lg) var(--space-2xl);
 	}
 	.page-head {
-		margin-bottom: var(--space-lg);
+		margin-bottom: var(--space-xl);
 	}
 	.lede {
+		font-size: var(--text-lg);
 		color: var(--color-ink-muted);
 	}
 	.channels {

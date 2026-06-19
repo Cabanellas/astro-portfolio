@@ -1,0 +1,82 @@
+---
+// src/components/CaseStudyCard.astro
+// A single case-study teaser used on the case-studies listing. The whole card is
+// one link: engagement eyebrow + duration on top, then title, summary, and the
+// tag chips (reusing the global .tags utility).
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+	study: CollectionEntry<'case-studies'>;
+}
+const { study } = Astro.props;
+const { title, summary, engagement, duration, tags } = study.data;
+---
+
+<a class="card" href={`/case-studies/${study.id}/`}>
+	<div class="card-top">
+		<span class="engagement">{engagement}</span>
+		<span class="duration">{duration}</span>
+	</div>
+	<h3>{title} <span class="arrow" aria-hidden="true">&#8599;</span></h3>
+	<p class="summary">{summary}</p>
+	{
+		tags.length > 0 && (
+			<ul class="tags">
+				{tags.map((t) => (
+					<li>{t}</li>
+				))}
+			</ul>
+		)
+	}
+</a>
+
+<style>
+	.card {
+		display: block;
+		padding: var(--space-md) var(--space-lg);
+		background: var(--color-surface);
+		border: var(--border);
+		border-radius: var(--radius);
+		text-decoration: none;
+		color: inherit;
+		transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+	}
+	.card:hover {
+		border-color: var(--color-accent);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-2px);
+	}
+	.card-top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-2xs) var(--space-md);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+	}
+	.engagement {
+		color: var(--color-accent);
+	}
+	.duration {
+		color: var(--color-ink-muted);
+	}
+	.card h3 {
+		margin: var(--space-sm) 0 var(--space-2xs);
+		font-size: var(--text-xl);
+	}
+	.arrow {
+		color: var(--color-ink-muted);
+		font-size: 0.7em;
+		vertical-align: middle;
+	}
+	.card:hover h3,
+	.card:hover .arrow {
+		color: var(--color-accent);
+	}
+	.summary {
+		margin: 0 0 var(--space-md);
+		color: var(--color-ink-muted);
+		font-size: var(--text-base);
+	}
+</style>

@@ -21,6 +21,7 @@ const { title, description, image = FallbackImage } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -32,7 +33,12 @@ const { title, description, image = FallbackImage } = Astro.props;
 />
 <meta name="generator" content={Astro.generator} />
 
+<!-- Set the theme before first paint (no flash). Same-origin file → satisfies
+     the strict `script-src 'self'` CSP without 'unsafe-inline'. -->
+<script is:inline src="/theme-init.js"></script>
+
 <Font cssVariable="--font-atkinson" preload />
+<Font cssVariable="--font-fraunces" preload />
 <Font cssVariable="--font-jetbrains-mono" />
 
 <!-- Canonical URL -->
